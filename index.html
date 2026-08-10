@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام النشاط المتكامل - أعطي خمسة</title>
+<style>
+  *{ box-sizing:border-box; }
+  body{
+    font-family:"Tahoma", Arial, sans-serif;
+    background:#f5f7fb;
+    margin:0;
+    padding:20px;
+    color:#333;
+  }
+
+  /* شريط الخطوات */
+  .steps-bar{
+    max-width:800px; margin:0 auto 20px;
+    display:flex; justify-content:center; align-items:center;
+    gap:36px; padding:14px 10px;
+  }
+  .step-item{ display:flex; flex-direction:column; align-items:center; gap:6px; }
+  .step-circle{
+    width:56px; height:56px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:22px; font-weight:bold; color:#fff;
+    background:#c7cdd6;
+    transition:background .3s ease;
+  }
+  .step-item.done .step-circle{ background:#2ecc71; }
+  .step-item.active .step-circle{ background:#2463eb; }
+  .step-label{ font-size:14px; color:#555; }
+
+  .page{ display:none; max-width:800px; margin:auto; }
+  .page.active{ display:block; }
+
+  .card{
+    background:white; border-radius:20px; padding:25px;
+    box-shadow:0 4px 15px rgba(0,0,0,0.1); line-height:1.9;
+  }
+
+  h1{ text-align:center; color:#2463eb; font-size:28px; }
+  h2{ color:#159957; font-size:22px; margin-top:25px; }
+  h3{ color:#555; font-size:18px; }
+  ul{ padding-right:25px; }
+
+  .step-box{
+    background:#f0f8ff; padding:15px; border-radius:12px; margin:12px 0;
+  }
+  .note{
+    background:#fff4d6; padding:15px; border-radius:12px;
+    border-right:5px solid #f0b400; margin-top:25px;
+  }
+
+  /* صفحة الفيديو */
+  .video-wrap{
+    position:relative; width:100%; padding-top:56.25%;
+    border-radius:16px; overflow:hidden; margin-bottom:20px;
+    box-shadow:0 4px 15px rgba(0,0,0,0.15);
+  }
+  .video-wrap iframe{
+    position:absolute; inset:0; width:100%; height:100%; border:none;
+  }
+  .video-link-box{
+    background:#eef4ff; border:1px solid #cfe3fb; border-radius:12px;
+    padding:12px 16px; margin-bottom:20px; text-align:center; font-size:15px;
+    word-break:break-all;
+  }
+  .video-link-box a{ color:#2463eb; font-weight:bold; text-decoration:none; }
+  .video-link-box a:hover{ text-decoration:underline; }
+  .instruction-card{
+    background:#f0f8ff; border:1px solid #cfe3fb;
+    border-radius:16px; padding:24px; margin:16px 0;
+    text-align:center;
+  }
+  .instruction-card .emoji{ font-size:40px; margin-bottom:10px; }
+  .instruction-card p{ font-size:17px; font-weight:bold; color:#333; margin:0; }
+
+  /* صفحة النشاط */
+  .activity-card{
+    background:white; border-radius:20px; padding:20px;
+    box-shadow:0 4px 15px rgba(0,0,0,0.1); text-align:center;
+  }
+  .activity-header{ font-size:26px; font-weight:bold; color:#2e9e96; margin-bottom:6px; }
+  .activity-question{ font-size:18px; font-weight:bold; color:#555; margin-bottom:20px; }
+  .images{
+    display:flex; justify-content:center; align-items:center;
+    gap:25px; flex-wrap:wrap; margin-bottom:20px;
+  }
+  .imgcard{
+    width:220px; height:220px; background:#f5f5f5; border-radius:25px; overflow:hidden;
+    border:5px solid transparent; cursor:pointer;
+    transition:.3s;
+  }
+  .imgcard:hover{ transform:scale(1.05); border-color:#2e9e96; }
+  .imgcard img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .imgcard.correct{ border-color:#4caf7d; animation:successPop .5s; }
+  .imgcard.wrong{ border-color:#ff6f59; animation:shake .4s; }
+  @keyframes successPop{ 50%{ transform:scale(1.1); } }
+  @keyframes shake{
+    0%{transform:translateX(0);} 25%{transform:translateX(-10px);}
+    50%{transform:translateX(10px);} 75%{transform:translateX(-10px);}
+    100%{transform:translateX(0);}
+  }
+  #message{ min-height:35px; font-size:22px; font-weight:800; margin-bottom:10px; }
+
+  /* صفحة التقييم */
+  .grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:15px; }
+  label{ font-weight:bold; display:block; margin-bottom:5px; }
+  input,select,textarea{ width:100%; padding:10px; border:1px solid #ccc; border-radius:8px; }
+  table{ width:100%; border-collapse:collapse; margin-top:15px; }
+  table th, table td{ border:1px solid #ddd; padding:10px; text-align:center; }
+  table th{ background:#2563eb; color:white; }
+  .result-box{ background:#eef7ff; padding:15px; border-radius:10px; margin-top:20px; }
+  .criteria-note{
+    background:#eafaf1; border-right:5px solid #2ecc71;
+    padding:14px 18px; border-radius:12px; margin-top:16px; font-weight:bold; color:#1a7a45;
+  }
+
+  /* أزرار عامة */
+  .btn-row{ display:flex; justify-content:center; gap:12px; margin-top:24px; flex-wrap:wrap; }
+  button{
+    border:none; padding:14px 34px; border-radius:12px;
+    cursor:pointer; font-size:17px; font-weight:bold;
+  }
+  .btn-next{ background:#2463eb; color:white; }
+  .btn-next:hover{ background:#1a4fc4; }
+  .btn-reset-activity{ background:#4A90E2; color:white; }
+  .btn-save{ background:#10b981; color:white; }
+  .btn-print{ background:#2563eb; color:white; }
+  .btn-download{ background:#f59e0b; color:white; }
+  .btn-restart-all{ background:#e74c3c; color:white; font-size:19px; padding:16px 40px; }
+</style>
+</head>
+<body>
+
+<div class="steps-bar" id="stepsBar">
+  <div class="step-item" data-step="1"><div class="step-circle">1</div><div class="step-label">البطاقة</div></div>
+  <div class="step-item" data-step="2"><div class="step-circle">2</div><div class="step-label">الفيديو</div></div>
+  <div class="step-item" data-step="3"><div class="step-circle">3</div><div class="step-label">النشاط</div></div>
+  <div class="step-item" data-step="4"><div class="step-circle">4</div><div class="step-label">التقييم</div></div>
+</div>
+
+<!-- ============ صفحة 1: البطاقة التعريفية ============ -->
+<section class="page" id="page1">
+  <div class="card">
+    <h1>البطاقة التعريفية<br>الأوامر الاجتماعية</h1>
+
+    <h2>ما الهدف من هذا النشاط؟</h2>
+    <p>يهدف تدريب الأوامر الاجتماعية إلى تنمية قدرة الطفل على الانتباه للآخرين، وفهم التعليمات، والاستجابة للأوامر البسيطة في المواقف اليومية، مما يساعده على زيادة الاستقلالية والتفاعل مع المحيطين به.</p>
+
+    <h2>طريقة تطبيق النشاط</h2>
+    <div class="step-box">
+      <h3>1- تهيئة الطفل للتدريب</h3>
+      <ul>
+        <li>اختيار مكان هادئ بعيد عن المشتتات.</li>
+        <li>التأكد من جاهزية الطفل للانتباه والمشاركة.</li>
+        <li>تهيئة الطفل لمشاهدة الفيديو والتفاعل مع النشاط.</li>
+      </ul>
+    </div>
+    <div class="step-box">
+      <h3>2- مشاهدة الفيديو التعليمي</h3>
+      <ul>
+        <li>عرض فيديو الأمر الاجتماعي مع التأكد من وضوح الصورة والصوت.</li>
+        <li>السماح للطفل بمشاهدة النموذج والتركيز على طريقة تنفيذ الأمر.</li>
+        <li>تكرار مشاهدة الفيديو أكثر من مرة حسب حاجة الطفل.</li>
+      </ul>
+    </div>
+    <div class="step-box">
+      <h3>3- التدريب على تنفيذ الأمر</h3>
+      <ul>
+        <li>تشجيع الطفل على تنفيذ الأمر بعد مشاهدة الفيديو.</li>
+        <li>إعطاء الطفل فرصة للمحاولة قبل تقديم المساعدة.</li>
+        <li>إعادة عرض الفيديو عند الحاجة لمساعدة الطفل على الفهم.</li>
+      </ul>
+    </div>
+    <div class="step-box">
+      <h3>4- التعزيز</h3>
+      <ul>
+        <li>تقديم تعزيز مباشر عند محاولة الطفل أو نجاحه في تنفيذ الأمر.</li>
+        <li>استخدام كلمات التشجيع أو المعزز المناسب للطفل.</li>
+        <li>تعزيز تكرار الاستجابة الصحيحة وزيادة الدافعية للتعلم.</li>
+      </ul>
+    </div>
+
+    <h2>التدرج في مستوى المساعدة</h2>
+    <div class="step-box"><h3>1- المساعدة الجسدية الكاملة</h3><p>يقوم الوالد أو المدرب بتوجيه حركة الطفل بالكامل لتنفيذ الأمر، مع عرض الفيديو كنموذج لمساعدة الطفل على فهم المطلوب.</p></div>
+    <div class="step-box"><h3>2- المساعدة الجسدية الجزئية</h3><p>تقليل المساعدة بحيث يتم توجيه جزء من الحركة فقط، ويكمل الطفل باقي الاستجابة بنفسه.</p></div>
+    <div class="step-box"><h3>3- المساعدة البسيطة</h3><p>تقديم إشارة أو توجيه بسيط عند الحاجة، مع إعطاء الطفل فرصة للاعتماد على نفسه.</p></div>
+    <div class="step-box"><h3>4- الاعتماد على النفس</h3><p>ينفذ الطفل الأمر الاجتماعي بشكل مستقل بعد مشاهدة النموذج أو عند سماع التعليمات دون الحاجة إلى مساعدة.</p></div>
+
+    <h2>متابعة التقدم</h2>
+    <ul>
+      <li>تكرار التدريب حسب قدرة الطفل وسرعة تعلمه.</li>
+      <li>متابعة مستوى استقلالية الطفل في تنفيذ الأمر.</li>
+      <li>الانتقال تدريجياً إلى أهداف جديدة بعد إتقان المهارة.</li>
+    </ul>
+
+    <div class="note">
+      <strong>ملاحظة للأهل:</strong><br>
+      هذه البطاقة التعريفية موحدة لجميع أهداف الأوامر الاجتماعية، ويتم تطبيقها بنفس الخطوات مع جميع الأنشطة، بينما يتغير فقط الأمر أو المهارة التي يتم تدريب الطفل عليها.
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-next" onclick="goToPage(2)">التالي ⬅</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ صفحة 2: الفيديو ============ -->
+<section class="page" id="page2">
+  <div class="card">
+    <h1>مشاهدة الفيديو التعليمي</h1>
+
+    <div class="video-wrap">
+      <iframe src="https://www.youtube.com/embed/Uj-95C33He0" title="فيديو النشاط" allowfullscreen></iframe>
+    </div>
+    <div class="video-link-box">
+      رابط الفيديو: <a href="https://youtu.be/Uj-95C33He0" target="_blank" rel="noopener">https://youtu.be/Uj-95C33He0</a>
+    </div>
+
+    <div class="instruction-card">
+      <div class="emoji">👁</div>
+      <p>شاهد الفيديو مع الطفل معاً لتحفيز التقليد</p>
+    </div>
+    <div class="instruction-card">
+      <div class="emoji">🔄</div>
+      <p>يمكن إعادة تشغيل الفيديو أكثر من مرة</p>
+    </div>
+    <div class="instruction-card">
+      <div class="emoji">🔊</div>
+      <p>تأكد من ضبط الصوت بشكل مناسب قبل البدء</p>
+    </div>
+    <div class="instruction-card">
+      <div class="emoji">⏸</div>
+      <p>أوقف الفيديو وطبّق الخطوة مع الطفل مباشرةً</p>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-next" onclick="goToPage(3)">التالي ⬅</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ صفحة 3: النشاط ============ -->
+<section class="page" id="page3">
+  <div class="activity-card">
+    <div class="activity-header">🎯 اختر الصورة الصحيحة</div>
+    <div class="activity-question">أين الطفل الذي يعطي خمسة (هاي فايف)؟ ✋</div>
+    <div class="images" id="imagesContainer"></div>
+    <div id="message"></div>
+    <div class="btn-row">
+      <button class="btn-reset-activity" id="resetActivityBtn">إعادة النشاط</button>
+      <button class="btn-next" onclick="goToPage(4)">التالي ⬅</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ صفحة 4: التقييم ============ -->
+<section class="page" id="page4">
+  <div class="card">
+    <h1>📊 تقييم مهارات الطفل</h1>
+
+    <div class="criteria-note">
+      ✅ يُعتبر الطفل ناجحًا في هذه المهارة بعد إتمام أربع (4) محاولات صحيحة متتالية.
+    </div>
+
+    <div class="grid" style="margin-top:20px;">
+      <div><label>اسم الطفل</label><input type="text" id="childName"></div>
+      <div><label>نوع المهارة</label><input type="text" placeholder="مثال: أعطي خمسة" id="skillType"></div>
+      <div><label>التاريخ</label><input type="date" id="evalDate"></div>
+      <div><label>اليوم</label>
+        <select id="evalDay">
+          <option>الأحد</option><option>الاثنين</option><option>الثلاثاء</option>
+          <option>الأربعاء</option><option>الخميس</option><option>الجمعة</option><option>السبت</option>
+        </select>
+      </div>
+      <div><label>الوقت</label><input type="time" id="evalTime"></div>
+      <div><label>المطبق</label>
+        <select id="evalApplier">
+          <option>الأم</option><option>الأب</option><option>المعلمة</option><option>أخصائي</option>
+        </select>
+      </div>
+    </div>
+
+    <h3>نتائج المحاولات</h3>
+    <table id="attemptsTable">
+      <tr><th>المحاولة</th><th>النتيجة</th></tr>
+      <tr><td>1</td><td><select class="attempt"><option value="1">✅ نجح</option><option value="0">❌ لم ينجح</option></select></td></tr>
+      <tr><td>2</td><td><select class="attempt"><option value="1">✅ نجح</option><option value="0">❌ لم ينجح</option></select></td></tr>
+      <tr><td>3</td><td><select class="attempt"><option value="1">✅ نجح</option><option value="0">❌ لم ينجح</option></select></td></tr>
+      <tr><td>4</td><td><select class="attempt"><option value="1">✅ نجح</option><option value="0">❌ لم ينجح</option></select></td></tr>
+      <tr><td>5</td><td><select class="attempt"><option value="1">✅ نجح</option><option value="0">❌ لم ينجح</option></select></td></tr>
+    </table>
+
+    <div class="result-box">
+      <p>عدد النجاحات: <span id="successCount">0</span></p>
+      <p>عدد الإخفاقات: <span id="failCount">0</span></p>
+      <p>نسبة النجاح: <span id="percentage">0%</span></p>
+      <p id="masteryResult" style="font-weight:bold; margin-top:10px;"></p>
+    </div>
+
+    <div style="margin-top:20px;">
+      <label>ملاحظات الأهل</label>
+      <textarea rows="5" id="parentNotes" placeholder="اكتب ملاحظاتك هنا..."></textarea>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-save" onclick="calculateResult()">💾 حساب النتيجة</button>
+      <button class="btn-print" onclick="window.print()">🖨️ طباعة</button>
+      <button class="btn-download" onclick="downloadReport()">📥 تنزيل التقرير</button>
+    </div>
+
+    <div class="btn-row" style="margin-top:30px; border-top:2px dashed #ddd; padding-top:24px;">
+      <button class="btn-restart-all" onclick="restartWholeSystem()">🔁 إعادة النشاط بالكامل من البداية</button>
+    </div>
+  </div>
+</section>
+
+<script>
+/* ============ التنقل بين الصفحات ============ */
+function goToPage(num){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page'+num).classList.add('active');
+
+  document.querySelectorAll('.step-item').forEach(item=>{
+    const step = parseInt(item.dataset.step,10);
+    item.classList.remove('active','done');
+    if(step < num) item.classList.add('done');
+    if(step === num) item.classList.add('active');
+  });
+
+  window.scrollTo({top:0, behavior:'smooth'});
+
+  if(num === 3 && !activityLoaded){ loadActivity(); activityLoaded = true; }
+}
+
+/* ============ صفحة النشاط: أعطي صديقك اللعبة ============ */
+const images = [
+  { src:"https://i.ibb.co/v7DPhHm/IMG-0187.png", correct:true },
+  { src:"https://i.ibb.co/8RxJ4PN/746503001-1440413774749922-987306519525928176-n.webp", correct:false }
+];
+const imagesContainer = document.getElementById('imagesContainer');
+const messageEl = document.getElementById('message');
+const resetActivityBtn = document.getElementById('resetActivityBtn');
+let activityLoaded = false;
+
+function shuffle(array){ return array.sort(()=>Math.random()-0.5); }
+
+function loadActivity(){
+  imagesContainer.innerHTML = '';
+  messageEl.innerHTML = '';
+  const shuffled = shuffle([...images]);
+  shuffled.forEach(item=>{
+    const card = document.createElement('div');
+    card.className = 'imgcard';
+    const img = document.createElement('img');
+    img.src = item.src;
+    card.appendChild(img);
+    card.onclick = function(){
+      document.querySelectorAll('.imgcard').forEach(c=>c.classList.remove('correct','wrong'));
+      if(item.correct){
+        card.classList.add('correct');
+        messageEl.innerHTML = '⭐ ممتاز';
+        messageEl.style.color = '#4caf7d';
+        speak('ممتاز');
+      } else {
+        card.classList.add('wrong');
+        messageEl.innerHTML = '🔄 حاول مرة أخرى';
+        messageEl.style.color = '#ff6f59';
+        speak('حاول مرة أخرى');
+      }
+    };
+    imagesContainer.appendChild(card);
+  });
+}
+
+function speak(text){
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ar-SA';
+    u.rate = 0.8;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+resetActivityBtn.onclick = function(){ loadActivity(); speak('حاول مرة أخرى'); };
+
+/* ============ صفحة التقييم ============ */
+function calculateResult(){
+  const attempts = document.querySelectorAll('.attempt');
+  let success = 0, fail = 0;
+  let maxConsecutive = 0, currentStreak = 0;
+
+  attempts.forEach(item=>{
+    if(item.value === '1'){
+      success++;
+      currentStreak++;
+      if(currentStreak > maxConsecutive) maxConsecutive = currentStreak;
+    } else {
+      fail++;
+      currentStreak = 0;
+    }
+  });
+
+  const percentage = Math.round((success/attempts.length)*100);
+  document.getElementById('successCount').innerText = success;
+  document.getElementById('failCount').innerText = fail;
+  document.getElementById('percentage').innerText = percentage + '%';
+
+  const masteryEl = document.getElementById('masteryResult');
+  if(maxConsecutive >= 4){
+    masteryEl.innerText = '🎉 حقق الطفل معيار النجاح: 4 محاولات صحيحة متتالية!';
+    masteryEl.style.color = '#2ecc71';
+  } else {
+    masteryEl.innerText = `لم يحقق المعيار بعد (أطول سلسلة نجاح متتالية: ${maxConsecutive} من 4) — يُنصح بإعادة التدريب.`;
+    masteryEl.style.color = '#e67e22';
+  }
+}
+
+function downloadReport(){
+  calculateResult();
+  const report =
+    'تقرير تقييم المهارة\n\n' +
+    'اسم الطفل: ' + document.getElementById('childName').value + '\n' +
+    'نوع المهارة: ' + document.getElementById('skillType').value + '\n' +
+    'التاريخ: ' + document.getElementById('evalDate').value + '\n\n' +
+    'عدد النجاحات: ' + document.getElementById('successCount').innerText + '\n' +
+    'عدد الإخفاقات: ' + document.getElementById('failCount').innerText + '\n' +
+    'نسبة النجاح: ' + document.getElementById('percentage').innerText + '\n\n' +
+    document.getElementById('masteryResult').innerText + '\n\n' +
+    'ملاحظات الأهل: ' + document.getElementById('parentNotes').value;
+
+  const blob = new Blob([report], {type:'text/plain'});
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'تقرير_التقييم.txt';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+/* ============ إعادة النظام بالكامل ============ */
+function restartWholeSystem(){
+  document.querySelectorAll('.attempt').forEach(sel=>sel.value='1');
+  document.getElementById('successCount').innerText = '0';
+  document.getElementById('failCount').innerText = '0';
+  document.getElementById('percentage').innerText = '0%';
+  document.getElementById('masteryResult').innerText = '';
+  document.getElementById('childName').value = '';
+  document.getElementById('skillType').value = '';
+  document.getElementById('evalDate').value = '';
+  document.getElementById('parentNotes').value = '';
+  activityLoaded = false;
+  goToPage(1);
+}
+
+/* بدء النظام من الصفحة الأولى */
+goToPage(1);
+</script>
+
+</body>
+</html>
+    
+  </body>
+  
+</html>
